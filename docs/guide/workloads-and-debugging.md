@@ -110,6 +110,11 @@ reverse-engineer it from raw status fields.
   apply.
 - **Scale / restart / pause-resume** — replica controls, one-click rolling restart,
   inline pause/resume, and inline HPA min/max editing.
+- **Secret values** — a Secret's Overview lists its keys with the values masked.
+  **Reveal** reads a value from the cluster only when you click it and masks it
+  again after 30 seconds. **Edit** opens a text value as plain text, and **Save**
+  writes only that key, base64-encoding it for you. Binary values are edited
+  through YAML.
 - **In-place pod resize** — change a running container's CPU / memory requests and
   limits via the `pods/resize` subresource, with no pod recreation; the live resize
   status (Deferred / Infeasible) is shown.
