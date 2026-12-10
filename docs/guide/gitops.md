@@ -75,8 +75,8 @@ reopening the resource.
 
 ### Edits the owner will revert
 
-The YAML tab's **Edit** and the **Scale** dialog warn before you apply a change
-that the owner will undo, for example *Argo CD Application argocd/shop will revert this change because
+The YAML tab's **Edit**, the **Scale** dialog and a Secret value's **Edit** warn
+before you apply a change that the owner will undo, for example *Argo CD Application argocd/shop will revert this change because
 self-heal is on. Change it in the source instead.* The warning appears for:
 
 - an Argo CD Application with automated sync and self-heal, except for fields in
