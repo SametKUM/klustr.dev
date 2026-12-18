@@ -31,13 +31,30 @@ jobs:
       - run: npm ci
       # vite build does not typecheck, so without this a deploy can ship code
       # that tsc rejects.
-      - run: npm run typecheck
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Cache Astro image transforms
+        uses: actions/cache@v5
+        with:
+          path: node_modules/.astro/assets
+          key: astro-${{ runner.os }}-${{ hashFiles('package-lock.json', 'astro.config.mjs') }}-${{ hashFiles('src/assets/**/*.png', 'src/components/**/*.astro') }}
+          restore-keys: |
+            astro-${{ runner.os }}-${{ hashFiles('package-lock.json', 'astro.config.mjs') }}-
+
       # The changelog page and the version label are rendered from the GitHub
       # Releases API at build time; the workflow token lifts the anonymous
       # rate limit so a busy runner IP cannot leave the page empty.
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Install Chromium
+        run: npm run test:install -- --with-deps
+
+      - name: Check output, browser interactions and performance budgets
+        run: npm test
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
