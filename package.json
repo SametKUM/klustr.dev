@@ -3,11 +3,21 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "config": {
+    "playwright_browsers_path": "0"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "typecheck": "astro check",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:install": "playwright install --no-shell chromium",
+    "test": "node --test tests/*.test.mjs && playwright test"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "^8.1.0"
+    }
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -18,9 +28,13 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.4",
     "@lucide/astro": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.4.4",
+    "astro": "^7.5.2",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.0",
     "marked": "^18.1.2",
+    "parse5": "^8.1.1",
     "sharp": "0.35.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3"
