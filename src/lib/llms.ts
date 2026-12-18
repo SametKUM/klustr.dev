@@ -12,7 +12,14 @@ import {
 } from '../data/compare'
 import { FAQ, FAQ_PAGE } from '../data/faq'
 import { FEATURE_LIST } from '../data/features'
-import { INSTALL_PAGE, INSTALL_PLATFORMS, INSTALL_REQUIREMENTS, INSTALL_UPDATE, INSTALL_VERIFY } from '../data/install'
+import {
+  type CommandBlockData,
+  INSTALL_PAGE,
+  INSTALL_PLATFORMS,
+  INSTALL_REQUIREMENTS,
+  INSTALL_UPDATE,
+  INSTALL_VERIFY,
+} from '../data/install'
 import { CHANGELOG_PAGE, changelogEntries, formatDate } from './changelog'
 import { latestRelease } from './github'
 import { DOCS_PAGE, GUIDES, GUIDE_GROUPS, loadGuideMarkdown } from './guides'
@@ -75,19 +82,11 @@ async function guideTitle(slug: string): Promise<string> {
   return heading[1].trim()
 }
 
-// Command blocks are HTML for the copy-button component, built from the
-// site's own constants. Agents get the commands without prompts, comments
-// kept, in a fenced block.
-function commandMarkdown(html: string): string {
-  const lang = html.includes('PS&gt; ') ? 'powershell' : 'sh'
-  const text = html
-    .replace(/<span class="prompt">[^<]*<\/span>/g, '')
-    .replace(/<[^>]+>/g, '')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&amp;', '&')
-  return `\`\`\`${lang}\n${text}\n\`\`\``
+function commandMarkdown({ shell, lines }: CommandBlockData): string {
+  const text = lines.map(({ command, comment, noteBefore }) =>
+    (noteBefore ? `${noteBefore}\n` : '') + command + (comment ? `   ${comment}` : ''),
+  ).join('\n')
+  return `\`\`\`${shell}\n${text}\n\`\`\``
 }
 
 async function installMarkdown(): Promise<string> {

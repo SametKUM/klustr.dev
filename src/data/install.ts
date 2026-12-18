@@ -21,96 +21,96 @@ export type InstallTab = {
   label: string
   brand: Exclude<Brand, 'linux'>
   method: InstallMethod
-  html: string
+  command: CommandBlockData
 }
 
-const P = '<span class="prompt">$ </span>'
-const PS = '<span class="prompt">PS&gt; </span>'
-const C = (text: string) => `<span class="comment">${text}</span>`
+export type CommandLine = { command: string; comment?: string; noteBefore?: string }
+export type CommandBlockData = { shell: 'sh' | 'powershell'; lines: CommandLine[] }
 
-const SOURCE_SETUP = `${P}git clone https://github.com/${SITE.repo}.git
-${P}cd klustr
-${P}mise install
-${P}npm --prefix frontend ci`
+function commands(shell: CommandBlockData['shell'], ...lines: (string | CommandLine)[]): CommandBlockData {
+  return { shell, lines: lines.map((line) => typeof line === 'string' ? { command: line } : line) }
+}
 
-export const FROM_SOURCE = `${SOURCE_SETUP}
-${P}wails3 dev`
+const SOURCE_SETUP = [
+  `git clone https://github.com/${SITE.repo}.git`,
+  'cd klustr',
+  'mise install',
+  'npm --prefix frontend ci',
+]
 
-export const BUILD_RELEASE = `${SOURCE_SETUP}
-${P}wails3 task build`
+const LATEST_TAG = `V=$(curl -fsSL https://api.github.com/repos/${SITE.repo}/releases/latest \\
+    | grep -oP '"tag_name":\\s*"\\K[^"]+')`
 
-// Each command block is HTML for a `pre.cmd`: a prompt span starts a copyable
-// command, a comment span is a free note, and a trailing backslash continues
-// the command on the next line. CommandBlock splits it into per-command rows.
 export const INSTALL_TABS: InstallTab[] = [
   {
     id: 'mac',
     label: 'macOS',
     brand: 'apple',
     method: 'homebrew',
-    html: `${P}brew tap sametkum/klustr
-${P}brew install klustr`,
+    command: commands('sh', 'brew tap sametkum/klustr', 'brew install klustr'),
   },
   {
     id: 'arch',
     label: 'Arch',
     brand: 'archlinux',
     method: 'aur',
-    html: `${P}paru -S klustr-bin   ${C('# or: yay -S klustr-bin')}`,
+    command: commands('sh', { command: 'paru -S klustr-bin', comment: '# or: yay -S klustr-bin' }),
   },
   {
     id: 'deb',
     label: 'Debian / Ubuntu',
     brand: 'ubuntu',
     method: 'deb',
-    html: `${P}V=$(curl -fsSL https://api.github.com/repos/${SITE.repo}/releases/latest \\
-    | grep -oP '"tag_name":\\s*"\\K[^"]+')
-${P}curl -LO https://github.com/${SITE.repo}/releases/download/$V/klustr_\${V#v}_amd64.deb
-${P}sudo apt install ./klustr_\${V#v}_amd64.deb`,
+    command: commands('sh',
+      LATEST_TAG,
+      `curl -LO https://github.com/${SITE.repo}/releases/download/$V/klustr_\${V#v}_amd64.deb`,
+      'sudo apt install ./klustr_${V#v}_amd64.deb',
+    ),
   },
   {
     id: 'win',
     label: 'Windows',
     brand: 'windows',
     method: 'windows-zip',
-    html: `${PS}$V = (Invoke-RestMethod https://api.github.com/repos/${SITE.repo}/releases/latest).tag_name
-${PS}Invoke-WebRequest "https://github.com/${SITE.repo}/releases/download/$V/klustr-$V-windows-amd64.zip" -OutFile klustr.zip
-${PS}Expand-Archive klustr.zip "$env:LOCALAPPDATA\\Programs\\Klustr" -Force
-${PS}&amp; "$env:LOCALAPPDATA\\Programs\\Klustr\\klustr.exe"`,
+    command: commands('powershell',
+      `$V = (Invoke-RestMethod https://api.github.com/repos/${SITE.repo}/releases/latest).tag_name`,
+      `Invoke-WebRequest "https://github.com/${SITE.repo}/releases/download/$V/klustr-$V-windows-amd64.zip" -OutFile klustr.zip`,
+      'Expand-Archive klustr.zip "$env:LOCALAPPDATA\\Programs\\Klustr" -Force',
+      '& "$env:LOCALAPPDATA\\Programs\\Klustr\\klustr.exe"',
+    ),
   },
   {
     id: 'build',
     label: 'Build',
     brand: 'source',
     method: 'source',
-    html: FROM_SOURCE,
+    command: commands('sh', ...SOURCE_SETUP, 'wails3 dev'),
   },
 ]
 
-export const MAC_MANUAL = `${P}tar -xzf klustr-*-darwin-arm64.tar.gz
-${P}mv klustr.app /Applications/
-${P}open /Applications/klustr.app`
-
-export const ARCH_HELPERS = `${P}paru -S klustr-bin
-${C('# or')}
-${P}yay -S klustr-bin`
-
-export const LINUX_TARBALL = `${P}tar -xzf klustr-*-linux-amd64.tar.gz
-${P}install -Dm755 klustr ~/.local/bin/klustr`
-
-export const BREW_UPGRADE = `${P}brew upgrade klustr`
-
-export const AUR_UPGRADE = `${P}paru -Syu`
-
-export const VERIFY_DOWNLOAD = `${P}V=$(curl -fsSL https://api.github.com/repos/${SITE.repo}/releases/latest \\
-    | grep -oP '"tag_name":\\s*"\\K[^"]+')
-${P}curl -LO https://github.com/${SITE.repo}/releases/download/$V/SHA256SUMS
-${P}sha256sum -c --ignore-missing SHA256SUMS   ${C('# macOS: shasum -a 256 -c --ignore-missing SHA256SUMS')}
-${P}gh attestation verify klustr-$V-linux-amd64.tar.gz --repo ${SITE.repo}`
+const BUILD_RELEASE = commands('sh', ...SOURCE_SETUP, 'wails3 task build')
+const MAC_MANUAL = commands('sh',
+  'tar -xzf klustr-*-darwin-arm64.tar.gz',
+  'mv klustr.app /Applications/',
+  'open /Applications/klustr.app',
+)
+const ARCH_HELPERS = commands('sh', 'paru -S klustr-bin', { noteBefore: '# or', command: 'yay -S klustr-bin' })
+const LINUX_TARBALL = commands('sh', 'tar -xzf klustr-*-linux-amd64.tar.gz', 'install -Dm755 klustr ~/.local/bin/klustr')
+const BREW_UPGRADE = commands('sh', 'brew upgrade klustr')
+const AUR_UPGRADE = commands('sh', 'paru -Syu')
+const VERIFY_DOWNLOAD = commands('sh',
+  LATEST_TAG,
+  `curl -LO https://github.com/${SITE.repo}/releases/download/$V/SHA256SUMS`,
+  {
+    command: 'sha256sum -c --ignore-missing SHA256SUMS',
+    comment: '# macOS: shasum -a 256 -c --ignore-missing SHA256SUMS',
+  },
+  `gh attestation verify klustr-$V-linux-amd64.tar.gz --repo ${SITE.repo}`,
+)
 
 // The install page and its markdown version both render from the copy below,
 // so a step changed here changes both. Prose fields are inline markdown.
-export type InstallCommand = { command: string; method: InstallMethod }
+export type InstallCommand = { command: CommandBlockData; method: InstallMethod }
 
 export type InstallStep = { label: string } | { lead: string } | InstallCommand | { note: string }
 
@@ -125,7 +125,7 @@ export type InstallPlatform = {
 
 const tabStep = (id: InstallTab['id']): InstallCommand => {
   const t = INSTALL_TABS.find((t) => t.id === id)!
-  return { command: t.html, method: t.method }
+  return { command: t.command, method: t.method }
 }
 
 export const INSTALL_PAGE = {

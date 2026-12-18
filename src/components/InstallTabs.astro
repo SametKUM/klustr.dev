@@ -14,7 +14,7 @@ const { group, version, detectOs = false, class: className = '' } = Astro.props
 ---
 
 <div class:list={['terminal', className]} data-tabs={group} data-detect-os={detectOs ? '' : undefined}>
-  <div class="flex items-center gap-1 overflow-x-auto border-b border-rule px-2" role="tablist">
+  <div class="flex items-center gap-1 overflow-x-auto border-b border-rule px-2" role="tablist" aria-label="Installation method">
     {
       INSTALL_TABS.map((tab, i) => (
         <button
@@ -23,6 +23,7 @@ const { group, version, detectOs = false, class: className = '' } = Astro.props
           role="tab"
           id={`${group}-tab-${tab.id}`}
           data-tab={tab.id}
+          tabindex={i === 0 ? 0 : -1}
           aria-selected={i === 0 ? 'true' : 'false'}
           aria-controls={`${group}-panel-${tab.id}`}
         >
@@ -48,7 +49,7 @@ const { group, version, detectOs = false, class: className = '' } = Astro.props
         data-panel={tab.id}
         hidden={i !== 0}
       >
-        <CommandBlock html={tab.html} method={tab.method} class="border-0 bg-transparent p-0" />
+        <CommandBlock block={tab.command} method={tab.method} class="border-0 bg-transparent p-0" />
       </div>
     ))
   }
@@ -59,6 +60,7 @@ const { group, version, detectOs = false, class: className = '' } = Astro.props
 
   function selectTab(group: HTMLElement, name: string) {
     group.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => {
+      t.tabIndex = t.dataset.tab === name ? 0 : -1
       t.setAttribute('aria-selected', String(t.dataset.tab === name))
     })
     group.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
@@ -76,7 +78,16 @@ const { group, version, detectOs = false, class: className = '' } = Astro.props
 
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
     const detected = 'detectOs' in group.dataset ? detectTab() : undefined
-    group.querySelectorAll<HTMLElement>('[data-tab]').forEach((tab) => {
+    const tabs = [...group.querySelectorAll<HTMLButtonElement>('[data-tab]')]
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        const delta = e.key === 'ArrowRight' ? 1 : -1
+        const next = tabs[(i + delta + tabs.length) % tabs.length]
+        next.focus()
+        next.click()
+      })
       tab.addEventListener('click', () => {
         if (tab.getAttribute('aria-selected') === 'true') return
         const name = tab.dataset.tab ?? ''
