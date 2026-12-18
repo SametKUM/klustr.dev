@@ -1,4 +1,4 @@
-import { SITE } from './site'
+import { SITE } from './site.ts'
 
 // Custom Umami events. Every name and payload is declared here so names stay
 // consistent across components. Payloads carry fixed values from the site's
@@ -24,9 +24,14 @@ declare global {
   }
 }
 
+const pending: (() => void)[] = []
+
 export function track<K extends keyof AnalyticsEvents>(name: K, data: AnalyticsEvents[K]): void {
   try {
-    window.umami?.track(name, data)
+    if (window.umami) window.umami.track(name, data)
+    else if (document.readyState !== 'complete' && pending.length < 20) {
+      pending.push(() => track(name, data))
+    }
   } catch {}
 }
 
@@ -56,6 +61,13 @@ function placementOf(el: Element): string {
 // needs no wiring. It never delays navigation: the tracker sends with
 // keepalive, unlike data-umami-event, which holds the click until it is sent.
 export function trackLinks(): void {
+  const flush = () => {
+    const events = pending.splice(0)
+    if (window.umami) events.forEach((send) => send())
+  }
+  document.getElementById('analytics')?.addEventListener('load', flush, { once: true })
+  window.addEventListener('load', flush, { once: true })
+
   const onClick = (e: MouseEvent) => {
     if (e.type === 'auxclick' && e.button !== 1) return
     const a = (e.target as Element | null)?.closest?.('a[href]')

@@ -27,7 +27,7 @@ function headers(): HeadersInit {
 
 async function getJson<T>(path: string): Promise<T | undefined> {
   try {
-    const res = await fetch(`${API}${path}`, { headers: headers() })
+    const res = await fetch(`${API}${path}`, { headers: headers(), signal: AbortSignal.timeout(10_000) })
     if (!res.ok) {
       console.warn(`[github] ${path} → ${res.status} ${res.statusText}; using fallback`)
       return undefined
@@ -97,8 +97,4 @@ export function fetchRepoStats(): Promise<RepoStats | undefined> {
     repo ? { stars: repo.stargazers_count } : undefined,
   )
   return statsPromise
-}
-
-export function formatStars(n: number): string {
-  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n)
 }

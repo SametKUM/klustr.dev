@@ -56,8 +56,8 @@ const siteHost = new URL(SITE.url).hostname
     <meta name="generator" content={Astro.generator} />
     <meta name="author" content={SITE.author} />
 
-    <link rel="icon" type="image/png" href="/appicon.png" />
-    <link rel="apple-touch-icon" href="/appicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/180.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
     <link rel="describedby" href={absoluteUrl('/llms.txt')} />
@@ -97,7 +97,8 @@ const siteHost = new URL(SITE.url).hostname
     <!-- data-domains keeps localhost, the dev server and the local container out of the counts. -->
     <script
       is:inline
-      defer
+      async
+      id="analytics"
       src={UMAMI.scriptUrl}
       data-website-id={UMAMI.websiteId}
       data-domains={siteHost}
@@ -117,6 +118,7 @@ const siteHost = new URL(SITE.url).hostname
 
     <script>
       import { trackLinks } from '../lib/analytics'
+      import { refreshGitHubLabels } from '../lib/github-labels'
 
       trackLinks()
 
@@ -135,25 +137,7 @@ const siteHost = new URL(SITE.url).hostname
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
       })
 
-      // The build bakes in the version and star count; this refreshes them so a
-      // page deployed before a release still shows the current tag.
-      async function hydrateFromGitHub() {
-        const repo = 'SametKUM/klustr'
-        const [release, meta] = await Promise.allSettled([
-          fetch(`https://api.github.com/repos/${repo}/releases/latest`).then((r) => (r.ok ? r.json() : Promise.reject())),
-          fetch(`https://api.github.com/repos/${repo}`).then((r) => (r.ok ? r.json() : Promise.reject())),
-        ])
-        if (release.status === 'fulfilled' && typeof release.value?.tag_name === 'string') {
-          const tag = release.value.tag_name as string
-          document.querySelectorAll('[data-version], [data-version-inline]').forEach((el) => (el.textContent = tag))
-        }
-        if (meta.status === 'fulfilled' && typeof meta.value?.stargazers_count === 'number') {
-          const stars = meta.value.stargazers_count as number
-          const text = stars >= 1000 ? `${(stars / 1000).toFixed(1)}k` : String(stars)
-          document.querySelectorAll('[data-stars]').forEach((el) => (el.textContent = text))
-        }
-      }
-      void hydrateFromGitHub()
+      refreshGitHubLabels()
     </script>
   </body>
 </html>

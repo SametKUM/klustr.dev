@@ -41,6 +41,10 @@ export const NAV = [
   { href: '/changelog/', label: 'Changelog' },
 ] as const
 
+export function formatStars(n: number): string {
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n)
+}
+
 export function absoluteUrl(path: string): string {
   return new URL(path, SITE.url).toString()
 }
