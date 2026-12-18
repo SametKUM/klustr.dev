@@ -1,16 +1,19 @@
+import { readFile } from 'node:fs/promises'
 import { chromium, expect, test } from '@playwright/test'
-import { launch } from 'chrome-launcher'
 import lighthouse from 'lighthouse'
 
-test('mobile Lighthouse budget for the landing page', async ({ baseURL }) => {
+test('mobile Lighthouse budget for the landing page', async ({ baseURL, channel, launchOptions }, testInfo) => {
   test.setTimeout(90_000)
-  const chrome = await launch({
-    chromePath: process.env.CHROME_PATH || chromium.executablePath(),
-    chromeFlags: ['--headless', '--disable-dev-shm-usage'],
+  const profile = testInfo.outputPath('chrome')
+  const context = await chromium.launchPersistentContext(profile, {
+    ...launchOptions,
+    channel,
+    args: ['--remote-debugging-port=0'],
   })
   try {
+    const [port] = (await readFile(testInfo.outputPath('chrome', 'DevToolsActivePort'), 'utf8')).split('\n')
     const result = await lighthouse(baseURL, {
-      port: chrome.port,
+      port: Number(port),
       onlyCategories: ['performance'],
       blockedUrlPatterns: ['https://api.github.com/*', 'https://insights.klustr.dev/*'],
     })
@@ -22,6 +25,6 @@ test('mobile Lighthouse budget for the landing page', async ({ baseURL }) => {
     expect(bytes).toBeLessThan(250_000)
     expect(cls).toBeLessThan(0.1)
   } finally {
-    chrome.kill()
+    await context.close()
   }
 })
