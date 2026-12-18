@@ -1,5 +1,5 @@
 import { Marked, type Token, type Tokens } from 'marked'
-import { absoluteUrl } from './site'
+import { absoluteUrl } from './site.ts'
 
 export type Heading = { depth: number; id: string; text: string }
 
@@ -46,13 +46,25 @@ function plainText(tokens: Tokens.Generic[] | undefined): string {
     .join('')
 }
 
-function createMarked(headings: Heading[]) {
+export function createSlugger() {
+  const used = new Set<string>()
+  return (text: string) => {
+    const base = slugify(text) || 'section'
+    let id = base
+    for (let i = 1; used.has(id); i++) id = `${base}-${i}`
+    used.add(id)
+    return id
+  }
+}
+
+function createMarked(headings: Heading[], prefix = '') {
+  const uniqueId = createSlugger()
   const marked = new Marked({ gfm: true })
   marked.use({
     renderer: {
       heading({ tokens, depth }: Tokens.Heading) {
         const text = plainText(tokens)
-        const id = slugify(text)
+        const id = prefix + uniqueId(text)
         if (depth > 1) headings.push({ depth, id, text })
         const inner = this.parser.parseInline(tokens)
         return `<h${depth} id="${id}">${inner}</h${depth}>\n`
@@ -102,8 +114,8 @@ export function renderDocument(markdown: string): Rendered {
 }
 
 // Renders a fragment (an FAQ answer, a release note) with no title handling.
-export function renderFragment(markdown: string): string {
-  return createMarked([]).parse(markdown, { async: false })
+export function renderFragment(markdown: string, prefix = ''): string {
+  return createMarked([], prefix).parse(markdown, { async: false })
 }
 
 // A line of UI copy outside .prose, where nothing styles a bare <code> or <a>:

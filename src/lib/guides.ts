@@ -118,7 +118,19 @@ export function loadGuideMarkdown(slug: string): Promise<string> {
   return readFile(path.join(GUIDE_DIR, `${slug}.md`), 'utf8')
 }
 
-export async function loadGuide(slug: string): Promise<Guide> {
+const builtGuides = new Map<string, Promise<Guide>>()
+
+export function loadGuide(slug: string): Promise<Guide> {
+  if (import.meta.env.DEV) return readGuide(slug)
+  let guide = builtGuides.get(slug)
+  if (!guide) {
+    guide = readGuide(slug)
+    builtGuides.set(slug, guide)
+  }
+  return guide
+}
+
+async function readGuide(slug: string): Promise<Guide> {
   const meta = GUIDES.find((g) => g.slug === slug)
   if (!meta) throw new Error(`guide "${slug}" is not listed in GUIDE_GROUPS`)
   const markdown = await loadGuideMarkdown(slug)

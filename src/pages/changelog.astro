@@ -4,7 +4,7 @@ import { CHANGELOG_PAGE, changelogEntries } from '../lib/changelog'
 import { renderFragment, renderInline } from '../lib/markdown'
 import { breadcrumbLd, graph } from '../lib/seo'
 
-const entries = (await changelogEntries()).map((e) => ({ ...e, html: renderFragment(e.notes) }))
+const entries = (await changelogEntries()).map((e) => ({ ...e, html: renderFragment(e.notes, `${e.id}-`) }))
 
 const headings = entries.map((e) => ({ depth: 2, id: e.id, text: e.tag }))
 const latest = entries[0]

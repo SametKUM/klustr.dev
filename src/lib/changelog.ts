@@ -1,5 +1,5 @@
 import { fetchReleases, type Release } from './github'
-import { slugify } from './markdown'
+import { createSlugger } from './markdown'
 import { RELEASES_URL } from './site'
 
 export const CHANGELOG_PAGE = {
@@ -36,9 +36,10 @@ export function formatDate(iso: string): string {
 
 export async function changelogEntries(): Promise<ChangelogEntry[]> {
   const releases = (await fetchReleases()).slice(0, 20)
+  const uniqueId = createSlugger()
   return releases.map((r) => ({
     ...r,
-    id: slugify(r.tag),
+    id: uniqueId(r.tag),
     date: formatDate(r.publishedAt),
     notes: demote(stripInstallBlock(r.body)),
   }))
