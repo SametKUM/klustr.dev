@@ -36,6 +36,17 @@ export const ROW_GROUPS: { id: RowGroup; label: string }[] = [
 
 export const REVIEWED_ON = '2026-10-16'
 
+export const HOME_COMPARE_ROWS = [
+  'License and price',
+  'Installed in the cluster',
+  'Account or sign-in',
+  'Several clusters at once',
+  'RBAC',
+  'Helm',
+  'Argo CD and Flux',
+  'Gateway API',
+]
+
 export const COMPARE_INDEX = {
   title: 'Klustr compared with other Kubernetes UIs',
   description:

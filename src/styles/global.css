@@ -384,7 +384,6 @@
     display: none;
   }
 
-  pre.cmd,
   .cmd-code {
     font-family: var(--font-mono);
     font-size: 0.84rem;
@@ -393,15 +392,10 @@
     white-space: pre;
     margin: 0;
   }
-  pre.cmd {
-    overflow-x: auto;
-  }
-  pre.cmd .prompt,
   .cmd-code .prompt {
     color: var(--accent);
     user-select: none;
   }
-  pre.cmd .comment,
   .cmd-code .comment {
     color: var(--ink-3);
   }
@@ -507,6 +501,12 @@
   .slide.is-active {
     opacity: 1;
     pointer-events: auto;
+  }
+  [data-zoom]:focus-visible {
+    outline-offset: -3px;
+  }
+  .slide > div {
+    display: contents;
   }
   .slide img {
     display: block;
@@ -1171,7 +1171,12 @@
 
   /* ── Lightbox and back-to-top ─────────────────────────────────────── */
 
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
   #lightbox {
+    color: var(--ink);
+    border: 0;
     background: color-mix(in oklch, var(--paper) 90%, transparent);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);

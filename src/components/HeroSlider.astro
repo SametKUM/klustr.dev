@@ -16,33 +16,45 @@ const total = String(slides.length).padStart(2, '0')
 <div class="slider" data-slider>
   <div class="slider-frame ticks">
     {
-      slides.map((shot, i) => (
-        <figure
-          class:list={['slide', { 'is-active': i === 0 }]}
-          data-slide
-          data-shot-title={shot.title}
-          data-shot-theme={shot.theme}
-          data-shot-caption={shot.caption}
-          data-shot-guide-href={shot.guide.href}
-          data-shot-guide-label={shot.guide.label}
-          data-full={shot.full.src}
-          aria-hidden={i === 0 ? 'false' : 'true'}
-        >
-          <Picture
-            src={shot.image}
-            alt={`Klustr ${shot.title} view in the ${shot.theme} theme. ${shot.caption}`}
-            widths={[640, 1200, 1800, 2560]}
-            sizes="(max-width: 1200px) 100vw, 1152px"
-            formats={['avif']}
-            fallbackFormat="webp"
-            loading={i === 0 ? 'eager' : 'lazy'}
-            fetchpriority={i === 0 ? 'high' : 'auto'}
-            decoding="async"
-          />
-          <figcaption class="sr-only">{shot.caption}</figcaption>
-        </figure>
-      ))
+      slides.map((shot, i) => {
+        const Wrapper = i === 0 ? 'div' : 'template'
+        return (
+          <figure
+            class:list={['slide', { 'is-active': i === 0 }]}
+            data-slide
+            data-shot-title={shot.title}
+            data-shot-theme={shot.theme}
+            data-shot-caption={shot.caption}
+            data-shot-guide-href={shot.guide.href}
+            data-shot-guide-label={shot.guide.label}
+            data-full={shot.full.src}
+            aria-hidden={i === 0 ? 'false' : 'true'}
+          >
+            <Wrapper>
+              <Picture
+                src={shot.image}
+                alt={`Klustr ${shot.title} view in the ${shot.theme} theme. ${shot.caption}`}
+                widths={[640, 1200, 1800, 2560]}
+                sizes="(max-width: 1200px) 100vw, 1152px"
+                formats={['avif']}
+                fallbackFormat="webp"
+                loading="eager"
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+                decoding="async"
+              />
+            </Wrapper>
+            <figcaption class="sr-only">{shot.caption}</figcaption>
+          </figure>
+        )
+      })
     }
+    <button
+      type="button"
+      class="absolute inset-0 cursor-zoom-in"
+      data-zoom
+      aria-haspopup="dialog"
+      aria-label="Enlarge screenshot"
+    ></button>
   </div>
 
   <div class="slider-bar sheet">
@@ -68,14 +80,7 @@ const total = String(slides.length).padStart(2, '0')
   </div>
 </div>
 
-<div
-  id="lightbox"
-  class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Screenshot"
-  aria-hidden="true"
->
+<dialog id="lightbox" class="m-auto h-full max-h-full w-full max-w-full items-center justify-center p-4 open:flex" aria-label="Screenshot">
   <button class="icon-btn absolute right-4 top-4" type="button" data-lb-close aria-label="Close">
     <X size={18} />
   </button>
@@ -86,14 +91,14 @@ const total = String(slides.length).padStart(2, '0')
     <ChevronRight size={18} />
   </button>
   <figure class="max-h-[92vh] w-full max-w-7xl">
-    <img data-lb-img src="" alt="" class="mx-auto max-h-[80vh] w-auto rounded-(--radius-sheet) border border-rule-strong" />
+    <img data-lb-img alt="" class="mx-auto max-h-[80vh] w-auto rounded-(--radius-sheet) border border-rule-strong" />
     <figcaption data-lb-caption class="mx-auto mt-4 max-w-3xl text-center text-sm text-ink-2"></figcaption>
   </figure>
-</div>
+</dialog>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-slider]')
-  const lb = document.getElementById('lightbox')
+  const lb = document.querySelector<HTMLDialogElement>('#lightbox')
   if (root && lb) {
     const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')]
     const count = root.querySelector<HTMLElement>('[data-bar-count]')
@@ -106,13 +111,22 @@ const total = String(slides.length).padStart(2, '0')
     const total = slides.length
     let index = 0
 
+    function loadSlide(i: number) {
+      const template = slides[(i + total) % total].querySelector('template')
+      if (template) template.replaceWith(template.content)
+    }
+
     function show(i: number) {
       index = (i + total) % total
+      loadSlide(index)
+      loadSlide(index - 1)
+      loadSlide(index + 1)
       slides.forEach((s, n) => {
         const active = n === index
         s.classList.toggle('is-active', active)
         s.setAttribute('aria-hidden', String(!active))
       })
+      if (lb?.open) renderLightbox()
       const s = slides[index]
       if (count) count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
       if (title) title.textContent = s.dataset.shotTitle ?? ''
@@ -134,43 +148,25 @@ const total = String(slides.length).padStart(2, '0')
       lbImg.alt = `${s.dataset.shotTitle} view in the ${s.dataset.shotTheme} theme`
       lbCap.textContent = `${s.dataset.shotTitle}. ${s.dataset.shotCaption}`
     }
-    function openLightbox() {
-      renderLightbox()
-      lb!.classList.remove('hidden')
-      lb!.classList.add('flex')
-      lb!.setAttribute('aria-hidden', 'false')
-      document.body.style.overflow = 'hidden'
-    }
-    function closeLightbox() {
-      lb!.classList.add('hidden')
-      lb!.classList.remove('flex')
-      lb!.setAttribute('aria-hidden', 'true')
-      document.body.style.overflow = ''
-    }
 
-    slides.forEach((s) => s.querySelector('img')?.addEventListener('click', openLightbox))
-    lb.querySelector('[data-lb-close]')?.addEventListener('click', closeLightbox)
-    lb.querySelector('[data-lb-prev]')?.addEventListener('click', () => {
-      show(index - 1)
+    root.querySelector('[data-zoom]')?.addEventListener('click', () => {
       renderLightbox()
+      lb.showModal()
     })
-    lb.querySelector('[data-lb-next]')?.addEventListener('click', () => {
-      show(index + 1)
-      renderLightbox()
-    })
+    lb.querySelector('[data-lb-close]')?.addEventListener('click', () => lb.close())
+    lb.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(index - 1))
+    lb.querySelector('[data-lb-next]')?.addEventListener('click', () => show(index + 1))
     lb.addEventListener('click', (e) => {
-      if (e.target === lb) closeLightbox()
+      if (e.target === lb) lb.close()
     })
-    document.addEventListener('keydown', (e) => {
-      const open = !lb!.classList.contains('hidden')
-      if (e.key === 'Escape' && open) closeLightbox()
-      else if (e.key === 'ArrowLeft') {
-        show(index - 1)
-        if (open) renderLightbox()
-      } else if (e.key === 'ArrowRight') {
-        show(index + 1)
-        if (open) renderLightbox()
-      }
-    })
+
+    function navigate(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      show(index + (e.key === 'ArrowLeft' ? -1 : 1))
+    }
+    root.addEventListener('keydown', navigate)
+    lb.addEventListener('keydown', navigate)
   }
 </script>

@@ -1,0 +1,57 @@
+---
+import { getImage } from 'astro:assets'
+import { X } from '@lucide/astro'
+import heroPoster from '../assets/hero-poster.png'
+import { DEMO_TITLE } from '../data/clips'
+
+const poster = await getImage({ src: heroPoster, width: 1280, format: 'webp' })
+---
+
+<dialog id="demo" aria-labelledby="demo-title" class="m-auto w-[min(96vw,1100px)] rounded-(--radius-sheet) border border-rule-strong bg-paper p-0 backdrop:bg-paper/90 backdrop:backdrop-blur-sm">
+  <div class="flex items-center justify-between gap-3 border-b border-rule px-4 py-2">
+    <span class="font-mono text-sm text-ink-2" id="demo-title" data-demo-title>{DEMO_TITLE}</span>
+    <button class="icon-btn" type="button" data-demo-close aria-label="Close">
+      <X size={16} />
+    </button>
+  </div>
+  <video
+    class="block w-full"
+    controls
+    preload="none"
+    playsinline
+    data-demo-video
+    data-demo-default-poster={poster.src}
+  >
+  </video>
+</dialog>
+
+<script>
+  import { track } from '../lib/analytics'
+
+  const dialog = document.getElementById('demo') as HTMLDialogElement | null
+  const video = dialog?.querySelector<HTMLVideoElement>('[data-demo-video]')
+  const label = dialog?.querySelector<HTMLElement>('[data-demo-title]')
+  const defaults = { src: '/hero.mp4', poster: video?.dataset.demoDefaultPoster ?? '', title: label?.textContent ?? '' }
+  // The hero button plays the walk-through; a capability card's Watch button
+  // passes its own clip.
+  document.querySelectorAll<HTMLElement>('[data-demo-open]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!dialog || !video) return
+      const src = button.dataset.demoSrc ?? defaults.src
+      if (video.getAttribute('src') !== src) {
+        video.poster = button.dataset.demoPoster ?? defaults.poster
+        video.src = src
+      }
+      video.loop = src !== defaults.src
+      if (label) label.textContent = button.dataset.demoTitle ?? defaults.title
+      dialog.showModal()
+      void video.play().catch(() => {})
+      track('demo-play', { clip: button.dataset.demoClip ?? 'walkthrough' })
+    })
+  })
+  dialog?.querySelector('[data-demo-close]')?.addEventListener('click', () => dialog.close())
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close()
+  })
+  dialog?.addEventListener('close', () => video?.pause())
+</script>

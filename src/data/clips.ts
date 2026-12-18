@@ -15,8 +15,7 @@ const clip = (id: string, title: string, theme: string): Clip => ({
 })
 
 // Silent loops of 15 to 30 seconds, recorded from the same kind fixtures as
-// the screenshots. A workflow tab plays the clip with its own id; the
-// capability cards listed in CAPABILITY_CLIPS get a Watch button.
+// the screenshots. A workflow tab plays the clip with its own id.
 export const CLIPS: Clip[] = [
   clip('multi-context', 'Two clusters, one live list', 'dracula'),
   clip('debugging', 'Diagnosis, logs and a debug container', 'one-dark'),
@@ -36,13 +35,10 @@ export const CLIPS: Clip[] = [
   clip('port-forward', 'Port-forward and the terminal drawer', 'one-dark'),
 ]
 
-export const CAPABILITY_CLIPS: Record<string, string> = {
-  'Access Review': 'access-review',
-  'YAML, scale and rollout': 'safe-changes',
-  Nodes: 'node-drain',
-  'Terminal drawer': 'port-forward',
+export function clipById(id: string): Clip {
+  const clip = CLIPS.find((c) => c.id === id)
+  if (!clip) throw new Error(`Unknown clip: ${id}`)
+  return clip
 }
-
-export const clipById = (id: string | undefined) => CLIPS.find((c) => c.id === id)
 
 export const DEMO_TITLE = 'Live view across two contexts, captured from real clusters'

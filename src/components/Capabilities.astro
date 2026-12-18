@@ -1,0 +1,37 @@
+---
+import { Play } from '@lucide/astro'
+import { CAPABILITIES } from '../data/capabilities'
+---
+
+<section class="mx-auto max-w-6xl px-5 py-14">
+  <div class="max-w-2xl">
+    <p class="eyebrow">everything else</p>
+    <h2 class="display mt-3 text-3xl sm:text-4xl">Built for the whole cluster, not a demo namespace.</h2>
+  </div>
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      CAPABILITIES.map(({ icon: Icon, title, body, clip }) => (
+        <div class="sheet cap">
+          <h3>
+            <Icon size={18} /> {title}
+          </h3>
+          <p>{body}</p>
+          {clip && (
+            <button
+              class="cap-watch"
+              type="button"
+              data-demo-open
+              data-demo-clip={clip.id}
+              data-demo-src={clip.src}
+              data-demo-poster={clip.poster}
+              data-demo-title={clip.title}
+            >
+              <Play size={13} />
+              <span>Watch</span>
+            </button>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>

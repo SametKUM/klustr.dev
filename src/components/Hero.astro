@@ -1,0 +1,45 @@
+---
+import { Download, Play } from '@lucide/astro'
+import HeroSlider from './HeroSlider.astro'
+import InstallTabs from './InstallTabs.astro'
+import { LATEST_RELEASE_URL } from '../lib/site'
+
+interface Props {
+  version?: string
+}
+
+const { version } = Astro.props
+---
+
+<section class="mx-auto max-w-6xl px-5 pb-10 pt-10 md:pt-14" data-analytics-placement="hero">
+  <div class="mx-auto max-w-5xl text-center">
+    <p class="eyebrow rise">kubernetes desktop gui for macOS, Linux and Windows</p>
+    <h1 class="display rise rise-2 mt-4 text-[2.25rem] sm:text-5xl lg:text-[3.25rem]">
+      Your Kubernetes clusters, live.<br />
+      <span class="marker">Nothing installed in them.</span>
+    </h1>
+    <p class="lede rise rise-3 mx-auto mt-5 max-w-2xl">
+      Klustr is a free, open-source Kubernetes desktop client for macOS, Linux and Windows. It reads the kubeconfig you
+      already have and drives the Kubernetes API the way kubectl does: live resources, RBAC review, Helm, Argo CD,
+      Flux, Gateway API and cert-manager in one window.
+    </p>
+
+    <InstallTabs group="hero" version={version} detectOs class="rise rise-4 mx-auto mt-7 max-w-2xl" />
+
+    <div class="rise rise-4 mt-5 flex flex-wrap items-center justify-center gap-3">
+      <a href={LATEST_RELEASE_URL} class="btn btn-primary" target="_blank" rel="noreferrer">
+        <Download size={15} />
+        <span>Download <span data-version-inline>{version}</span></span>
+      </a>
+      <button class="btn btn-ghost" type="button" data-demo-open>
+        <Play size={15} />
+        <span>Watch the demo</span>
+      </button>
+      <a href="/install/" class="btn btn-ghost">All install options</a>
+    </div>
+  </div>
+
+  <div class="mt-10">
+    <HeroSlider />
+  </div>
+</section>

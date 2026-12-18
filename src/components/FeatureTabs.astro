@@ -1,25 +1,10 @@
 ---
 import { Picture } from 'astro:assets'
 import { ArrowRight } from '@lucide/astro'
-import { clipById } from '../data/clips'
-import type { Shot } from '../data/shots'
+import { CLIPS } from '../data/clips'
+import { WORKFLOWS } from '../data/workflows'
 
-export type Feature = {
-  id: string
-  eyebrow: string
-  heading: string
-  body: string
-  chips: { value: string; label: string }[]
-  shot: Shot
-  link: { href: string; label: string }
-}
-
-interface Props {
-  features: Feature[]
-}
-
-const { features } = Astro.props
-const clips = features.map((f) => clipById(f.id))
+const features = WORKFLOWS.map((feature) => ({ ...feature, clip: CLIPS.find((clip) => clip.id === feature.id) }))
 ---
 
 <div class="wf" data-feature-tabs>
@@ -73,7 +58,7 @@ const clips = features.map((f) => clipById(f.id))
           </div>
         </div>
         <figure class="wf-shot sheet ticks">
-          {clips[i] ? (
+          {f.clip ? (
             <video
               class="block h-auto w-full"
               width="1920"
@@ -82,11 +67,11 @@ const clips = features.map((f) => clipById(f.id))
               loop
               playsinline
               preload="none"
-              poster={clips[i].poster}
-              aria-label={`Klustr: ${clips[i].title}, recorded in the ${clips[i].theme} theme`}
+              data-poster={f.clip.poster}
+              aria-label={`Klustr: ${f.clip.title}, recorded in the ${f.clip.theme} theme`}
               data-wf-clip
             >
-              <source src={clips[i].src} type="video/mp4" />
+              <source src={f.clip.src} type="video/mp4" />
             </video>
           ) : (
             <Picture
@@ -102,8 +87,8 @@ const clips = features.map((f) => clipById(f.id))
             />
           )}
           <figcaption class="wf-caption">
-            <span>{clips[i]?.title ?? f.shot.title}</span>
-            <span class="font-mono">{clips[i]?.theme ?? f.shot.theme}</span>
+            <span>{f.clip?.title ?? f.shot.title}</span>
+            <span class="font-mono">{f.clip?.theme ?? f.shot.theme}</span>
           </figcaption>
         </figure>
       </div>
@@ -116,31 +101,22 @@ const clips = features.map((f) => clipById(f.id))
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-wf-tab]')]
     const panels = [...root.querySelectorAll<HTMLElement>('[data-wf-panel]')]
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let inView = false
-
-    // Only the open tab's clip plays, and only while the section is on screen.
-    // With reduced motion the clips wait for the visitor to press play.
-    function syncClips() {
-      panels.forEach((panel) => {
-        const video = panel.querySelector<HTMLVideoElement>('[data-wf-clip]')
-        if (!video) return
-        if (reduceMotion) {
-          video.controls = true
-          if (panel.hidden) video.pause()
-          return
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.25 || video.closest('[hidden]')) {
+          video.pause()
+          continue
         }
-        if (inView && !panel.hidden) void video.play().catch(() => {})
-        else video.pause()
-      })
-    }
+        if (!video.poster && video.dataset.poster) video.poster = video.dataset.poster
+        if (!reduceMotion) void video.play().catch(() => {})
+      }
+    }, { threshold: 0.25 })
 
-    new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting
-        syncClips()
-      },
-      { threshold: 0.25 },
-    ).observe(root)
+    root.querySelectorAll<HTMLVideoElement>('[data-wf-clip]').forEach((video) => {
+      video.controls = reduceMotion
+      observer.observe(video)
+    })
 
     function activate(id: string, focus = false) {
       tabs.forEach((tab) => {
@@ -152,7 +128,6 @@ const clips = features.map((f) => clipById(f.id))
       panels.forEach((panel) => {
         panel.hidden = panel.dataset.wfPanel !== id
       })
-      syncClips()
     }
 
     tabs.forEach((tab, i) => {
