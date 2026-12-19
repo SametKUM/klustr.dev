@@ -63,12 +63,43 @@ injecting another.
 
 ## Port-forwarding
 
-Start a forward from a pod or service. Klustr suggests a free local port, keeps a
-persistent indicator in the header while forwards are active, and lets you
-click-to-open an HTTP forward in your browser. Active forwards are listed in the
-header indicator and can be stopped individually.
+Open a Pod or Service and click **Forward**, or right-click its row and choose
+**Port-forward**. Use a Pod to connect to a specific instance. Use a Service
+to let Klustr find a ready Pod and resolve the target port.
 
-Port-forwarding also prefers WebSocket and falls back to SPDY for compatible
+### Forward a Service port
+
+1. Choose a TCP **Service port**. The dialog shows the target port and how many
+   Pods are ready. The Service needs a Pod selector. If the target is a named
+   port, Klustr looks it up on each Pod, so replicas can listen on different
+   ports during a rollout.
+2. Check **Protocol** and **Local port**. You can override the suggested
+   protocol unless the Service explicitly requires HTTPS. Enter `0` to let the
+   operating system assign a free local port.
+3. Choose a routing mode and click **Start forwarding**. For HTTP and HTTPS,
+   leave **Open in browser after starting** checked to open the local address.
+
+For example, if Service port `80` targets `web` and you choose local port
+`8080`, open `http://127.0.0.1:8080` for HTTP. The address stays the same
+when you switch between replicas that expose `web` on different ports.
+
+### Choose how to switch Pods
+
+- **Single Pod** (default) keeps connections on one Pod. If that Pod becomes
+  unavailable, use **Next Pod** to select another ready replica.
+- **Round robin · Connection** selects the next ready Pod for each new TCP
+  connection, including HTTPS. A browser can reuse a connection across reloads.
+- **Round robin · Page load** switches Pods when you navigate or reload a page
+  over plain HTTP. Same-origin redirects and page assets stay on the selected
+  Pod. All browser tabs using the local port share that selection.
+
+Open **Port-forwards** in the header to see the selected Pod and its target
+port. **Show counts** lists connections or page loads and errors per Pod.
+**Next Pod** closes existing connections and switches Pods without changing
+the local port. You can open an HTTP or HTTPS link, stop a single forward or
+choose **Disconnect all** when several are active.
+
+Port-forwarding prefers WebSocket and falls back to SPDY for compatible
 upgrade rejections, including roles that grant only `create` on `pods/portforward`.
 Stopping a forward or disconnecting its context closes its connection and local port,
 including connections still waiting for a server or proxy response.

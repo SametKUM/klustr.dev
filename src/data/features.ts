@@ -24,7 +24,7 @@ export const FEATURE_LIST = [
   'YAML editing with a server-side dry-run diff before apply',
   'Scale, rolling restart, pause and resume, in-place pod resize',
   'Rollout history with revision diff and one-click rollback',
-  'Port-forwarding with suggested ports and a header indicator',
+  'Pod and Service port-forwarding with manual Pod switching or round robin per TCP connection or HTTP page load',
   'Built-in terminal drawer bound to the active context',
   'Per-context read-only mode',
   'Thirteen themes and a command palette',
