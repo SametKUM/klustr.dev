@@ -59,7 +59,7 @@ export const GUIDE_GROUPS: { name: string; guides: GuideMeta[] }[] = [
       {
         slug: 'workloads-and-debugging',
         group: 'working with resources',
-        summary: 'Logs, exec, debug containers, port-forward, node shell, drain, events and pod diagnosis.',
+        summary: 'Logs, exec, debug containers, Pod and Service port-forwarding, node shell, drain, events and pod diagnosis.',
       },
       {
         slug: 'terminal',
