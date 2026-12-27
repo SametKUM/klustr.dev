@@ -85,8 +85,9 @@ when you switch between replicas that expose `web` on different ports.
 
 ### Choose how to switch Pods
 
-- **Single Pod** (default) keeps connections on one Pod. If that Pod becomes
-  unavailable, use **Next Pod** to select another ready replica.
+- **Single Pod** (default) keeps connections on one Pod. If that Pod is deleted,
+  Klustr switches to the next ready one. If it is only unready, Klustr waits for
+  it; use **Next Pod** to select another ready replica.
 - **Round robin · Connection** selects the next ready Pod for each new TCP
   connection, including HTTPS. A browser can reuse a connection across reloads.
 - **Round robin · Page load** switches Pods when you navigate or reload a page
@@ -103,6 +104,37 @@ Port-forwarding prefers WebSocket and falls back to SPDY for compatible
 upgrade rejections, including roles that grant only `create` on `pods/portforward`.
 Stopping a forward or disconnecting its context closes its connection and local port,
 including connections still waiting for a server or proxy response.
+
+### Pin a forward
+
+A forward lasts until you stop it, disconnect its context or close Klustr. Pin
+it to keep it: a pinned forward starts again on the same local port whenever its
+context connects.
+
+Check **Pin this forward** in the dialog, or click the pin button next to a
+running forward under **Port-forwards**. Pinning a running Pod forward closes
+its open connections once.
+
+- A pinned Service forward keeps its routing mode.
+- A pinned Pod forward follows the Pod's Deployment, Rollout, ReplicaSet or
+  DaemonSet, so it moves to a new Pod after a rollout. Any other Pod, such as a
+  StatefulSet replica, is awaited under its own name: a forward to `db-0` never
+  ends up on `db-1`.
+- The local port stays open while Pods are replaced. Klustr opens the tunnel
+  when something connects to the port.
+
+Stopping a pinned forward keeps it in the list. Start it again from there, or
+click **×** once more to remove it. A stopped forward that is still pinned also
+starts the next time its context connects. Unpinning a running forward leaves it
+running until you stop it or disconnect the context.
+
+If the local port is already in use, the forward shows the error and a retry
+button. It does not move to another port.
+
+Pinned forwards are saved in `port-forwards.json`, in the `klustr` folder of your
+user config directory: `~/.config` on Linux, `~/Library/Application Support` on
+macOS and `%AppData%` on Windows. The file holds context, namespace and resource
+names, ports and the routing mode, and no credentials.
 
 ## Node shell
 
