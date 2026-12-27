@@ -25,6 +25,7 @@ export const FEATURE_LIST = [
   'Scale, rolling restart, pause and resume, in-place pod resize',
   'Rollout history with revision diff and one-click rollback',
   'Pod and Service port-forwarding with manual Pod switching or round robin per TCP connection or HTTP page load',
+  'Pinned port-forwards that start again when their context connects and follow Pod replacements',
   'Built-in terminal drawer bound to the active context',
   'Per-context read-only mode',
   'Thirteen themes and a command palette',
