@@ -334,7 +334,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       '**Several clusters in one table.** Lens shows one cluster per view. Klustr drives two or more contexts as one virtual cluster with a Context column, named groups and color tags, so a fleet or a prod-versus-staging comparison is one screen.',
       '**Platform tooling without a plan, CLIs or extensions.** Argo CD, Flux, Tekton, cert-manager, Istio, Cilium, Kyverno, Karpenter and KEDA get typed views out of the box, driven through the Kubernetes API. Lens builds in Gateway API for everyone and Argo CD and Flux on its paid plans; the others are generic custom resources there or come from community extensions, which also need a paid plan to install.',
       '**Access Review.** Klustr answers “what can this ServiceAccount do in this namespace?” with a live permission matrix and the binding and role chain behind every entry. Lens lists roles and bindings.',
-      '**Native webview instead of Electron.** Klustr is a Go binary that renders through the operating system’s webview via Wails, so there is no bundled Chromium. The macOS archive is about 22 MB.',
+      '**Native webview instead of Electron.** Klustr is a Go binary that renders through the operating system’s webview via Wails, so there is no bundled Chromium. The macOS archive is about 25 MB.',
     ],
     stronger: [
       '**Windows installer.** Lens ships Windows installers. Klustr ships a portable zip that is not code-signed yet.',
